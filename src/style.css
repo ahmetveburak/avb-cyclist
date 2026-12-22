@@ -1,0 +1,245 @@
+/* First colours before the script runs. The real ones come from src/theme.js. */
+:root {
+  --sky: #f7a8c4;
+  --ink: #3a0f37;
+  --disc: #ffe27a;
+  --sign: #0b5d47;
+  --signink: #fff;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  --air: var(--sky);
+  background: var(--air);
+  color: var(--ink);
+  font:
+    500 17px/1.45 Overpass,
+    'Trebuchet MS',
+    sans-serif;
+  overflow: hidden;
+  transition:
+    background 1.2s,
+    color 1.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+[data-weather='rain'] body {
+  --air: color-mix(in oklab, var(--sky) 62%, #7f8ea6);
+}
+[data-weather='snow'] body {
+  --air: color-mix(in oklab, var(--sky) 86%, #c3cfe0);
+}
+.night[data-weather] body {
+  --air: var(--sky);
+}
+[data-weather='rain'] #disc {
+  opacity: 0.25;
+}
+[data-weather='snow'] #disc {
+  opacity: 0.6;
+}
+#disc {
+  position: fixed;
+  right: 11vw;
+  top: 9vh;
+  width: clamp(84px, 12vw, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc);
+  transition:
+    background 1.2s,
+    opacity 1.2s;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#scene.on {
+  opacity: 1;
+}
+main {
+  position: relative;
+  height: 100svh;
+  padding: clamp(20px, 4.5vw, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(64px, 11vw, 150px);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+header p {
+  margin: 14px 0 0;
+  max-width: 21em;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.35;
+}
+a,
+button {
+  pointer-events: auto;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+/* Contact panel: set like a road direction sign */
+.sign {
+  background: var(--sign);
+  color: var(--signink);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 0 0 1px #0003;
+  width: min(360px, 100%);
+}
+.sign ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px 16px;
+  border: 2.5px solid #fff;
+  border-radius: 8px;
+}
+.sign li + li {
+  border-top: 1.5px solid #ffffff59;
+}
+.sign li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sign a {
+  flex: 1;
+  display: block;
+  padding: 9px 0 6px;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.sign b {
+  display: block;
+  font-weight: 900;
+  font-size: 21px;
+}
+.sign span {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.sign a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+.sign :focus-visible {
+  outline-color: #fff;
+}
+.sign button {
+  border: 2px solid #fff;
+  background: none;
+  color: #fff;
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 3px 12px 0;
+  font:
+    700 15px Overpass,
+    sans-serif;
+  cursor: pointer;
+}
+.sign button:hover {
+  background: #fff;
+  color: var(--sign);
+}
+.controls {
+  position: absolute;
+  right: clamp(20px, 4.5vw, 56px);
+  bottom: clamp(20px, 4.5vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.controls button {
+  min-height: 44px;
+  padding: 3px 16px 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--sky);
+  font:
+    700 15px Overpass,
+    sans-serif;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.controls button:active,
+.controls .held {
+  transform: translateY(2px);
+}
+.noscene .controls {
+  display: none;
+}
+@media (max-width: 760px) {
+  main {
+    padding: 22px 18px 18px;
+  }
+  .controls {
+    position: static;
+    order: 2;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  .sign {
+    order: 3;
+    width: 100%;
+  }
+  header {
+    order: 1;
+    margin-bottom: auto;
+  }
+  #disc {
+    top: 138px;
+    right: 26px;
+    width: 66px;
+  }
+  .sign a {
+    padding: 7px 0 4px;
+  }
+  .sign b {
+    font-size: 18px;
+  }
+}
+@media (max-height: 560px) {
+  h1 {
+    font-size: 56px;
+  }
+  .sign b {
+    display: inline;
+    font-size: 17px;
+    margin-right: 8px;
+  }
+}
+.sign li::marker {
+  content: none;
+}

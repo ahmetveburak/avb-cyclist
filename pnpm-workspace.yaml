@@ -1,0 +1,5 @@
+# These packages need their install scripts (Vite's bundler tools and Cloudflare's local runtime)
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true

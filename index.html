@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="noscene">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ahmet Burak, software engineer</title>
+    <meta
+      name="description"
+      content="Ahmet Burak, software engineer in Istanbul. Contact details."
+    />
+    <meta name="theme-color" content="#f7a8c4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Burak, software engineer" />
+    <meta property="og:description" content="Software engineer" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ahmetveburak.dev/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="disc"></div>
+    <canvas
+      id="scene"
+      role="img"
+      aria-label="A cyclist on a road bike pedals in place while a tiny planet turns underneath"
+    ></canvas>
+    <main>
+      <header>
+        <h1>Ahmet Burak</h1>
+        <p>Software engineer<span id="clock"></span></p>
+      </header>
+      <nav class="sign" aria-label="Contact">
+        <ul>
+          <li>
+            <a href="mailto:merhaba@ahmetveburak.dev"><b>Email</b><span id="mail">merhaba@ahmetveburak.dev</span></a
+            ><button id="copy" type="button">Copy</button>
+          </li>
+          <li>
+            <a href="https://github.com/ahmetveburak" target="_blank" rel="me noopener"
+              ><b>GitHub</b><span>github.com/ahmetveburak</span></a
+            >
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/ahmetveburak" target="_blank" rel="me noopener"
+              ><b>LinkedIn</b><span>linkedin.com/in/ahmetveburak</span></a
+            >
+          </li>
+        </ul>
+      </nav>
+      <div class="controls">
+        <button id="sprint" type="button">Hold to sprint</button>
+        <button id="pause" type="button">Pause</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
