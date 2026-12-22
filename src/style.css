@@ -87,8 +87,8 @@ main {
 h1 {
   margin: 0;
   font-weight: 900;
-  font-size: clamp(64px, 11vw, 150px);
-  line-height: 0.8;
+  font-size: clamp(56px, 7.4vw, 116px);
+  line-height: 0.9;
   letter-spacing: -0.045em;
 }
 header p {
@@ -214,6 +214,9 @@ button {
     order: 3;
     width: 100%;
   }
+  h1 {
+    font-size: min(12.8vw, 76px); /* the name is one long word: keep it inside the screen */
+  }
   header {
     order: 1;
     margin-bottom: auto;
@@ -232,7 +235,16 @@ button {
 }
 @media (max-height: 560px) {
   h1 {
-    font-size: 56px;
+    font-size: 36px;
+  }
+  .sign ul {
+    padding-block: 2px;
+  }
+  .sign a {
+    padding: 5px 0 2px;
+  }
+  .sign span {
+    font-size: 13px;
   }
   .sign b {
     display: inline;

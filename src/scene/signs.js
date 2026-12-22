@@ -5,7 +5,7 @@ import { planet } from './terrain.js';
 
 /* Contact signs beside the road. They are built from the links in index.html,
    so contact details only ever need to change in that one place. */
-export const SIGN_SPOTS = [0.42, 3.32, 5.255]; // places along the road
+export const SIGN_SPOTS = [0.42, 3.32, 5.255, 0.88]; // places along the road
 
 const WIDTH = 1.75,
   HEIGHT = 0.76,
