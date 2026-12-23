@@ -151,6 +151,13 @@ summary,
 .sign [open] summary::after {
   transform: translateY(-4px) rotate(225deg);
 }
+/* While open, a tap anywhere outside closes the sign and never reaches the scene */
+.sign [open] summary::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  cursor: default;
+}
 .sign ul {
   position: absolute;
   inset: auto 0 calc(100% + 8px);
