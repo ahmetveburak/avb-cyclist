@@ -39,7 +39,8 @@ export function wear({ base, band, dots }) {
 
 /* ---------- The bike and rider ----------  x is forward, the ground is y = 0 */
 export const rider = new THREE.Group();
-const paint = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
+export const paint = (c = '#fff', o = {}) =>
+  new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
 const M = {
   frame: paint('#ff6f5e', { roughness: 0.25 }), // coral, from the photo of the real bike
   tip: paint('#ffffff', { roughness: 0.3 }), // white fork ends
@@ -58,13 +59,13 @@ const M = {
   eye: paint('#1b1430', { roughness: 0.2 }),
   cheek: paint('#ec8a78'),
 };
-const mesh = (g, m, p = rider) => {
+export const mesh = (g, m, p = rider) => {
   const o = new THREE.Mesh(g, m);
   o.castShadow = true;
   p.add(o);
   return o;
 };
-const ball = (r, m, x, y, z, p, sx = 1, sy = 1, sz = 1) => {
+export const ball = (r, m, x, y, z, p, sx = 1, sy = 1, sz = 1) => {
   const o = mesh(new THREE.SphereGeometry(r, 24, 18), m, p);
   o.position.set(x, y, z);
   o.scale.set(sx, sy, sz);
@@ -76,9 +77,9 @@ function stretch(o, a, b) {
   o.quaternion.setFromUnitVectors(UP, v.normalize());
   return o;
 }
-const tube = (a, b, r, m, p = rider, r2 = r) =>
+export const tube = (a, b, r, m, p = rider, r2 = r) =>
   stretch(mesh(new THREE.CylinderGeometry(r2, r, a.distanceTo(b), 12), m, p), a, b);
-const bend = (pts, r, m, p = rider) =>
+export const bend = (pts, r, m, p = rider) =>
   mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, r, 8), m, p);
 
 export const WR = 0.345;

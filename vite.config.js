@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const LOOK = fileURLToPath(new URL('./src/look.json', import.meta.url));
-const KEYS = ['jersey', 'ownJersey', 'sky', 'weather', 'time'];
+const KEYS = ['jersey', 'ownJersey', 'sky', 'weather', 'time', 'scarf', 'dress'];
 
 /* Lets the Customize panel save to src/look.json.
    It is part of the dev server only (pnpm dev), so it does not exist on the deployed site. */

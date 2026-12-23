@@ -6,6 +6,7 @@ import { WR, pose, rider, wear, wheels } from './rider.js';
 import { signAt, signs } from './signs.js';
 import { planet } from './terrain.js';
 import { fall, weather } from './weather.js';
+import { greet } from './wife.js';
 import { clouds, flyGulls, gulls } from './world.js';
 
 const $ = (id) => document.getElementById(id);
@@ -118,7 +119,7 @@ export function start() {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let playing = !still;
   let held = false; // sprinting
-  let t = 0.1; // place on the road, 0 to 2π
+  let t = -0.15; // place on the road, 0 to 2π. Starts just before home, so she is the first thing you see
   let distance = 0; // never wraps, so the clouds never jump
   let crank = 0.6,
     roll = 0,
@@ -142,7 +143,8 @@ export function start() {
     planet.rotation.z = t; // roll the road under the wheels
     spin.rotation.set(-lat, atan2(roadD(t), cos(lat)), 0, 'YXZ'); // keep it centred and pointing forward
     for (const w of wheels) w.rotation.z = -roll;
-    pose(-crank, effort, time, 0.42 + cx * 0.25);
+    const near = greet(time, t);
+    pose(-crank, effort, time, 0.42 + cx * 0.25 - near * 0.9); // he turns his head to her
     rider.rotation.x = lean;
     clouds.rotation.z = distance * 0.35 + time * 0.01;
     flyGulls(time);

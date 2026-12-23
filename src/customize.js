@@ -29,6 +29,9 @@ const radio = (name, value, label, look) =>
     <span ${look ? `style="background:${look}"` : ''}>${look ? '' : label}</span></label>`;
 const group = (title, name, content) =>
   `<fieldset><legend>${title}</legend><div class="choices" data-name="${name}">${content}</div></fieldset>`;
+// A colour picker with its name beside it
+const picker = (name, label) =>
+  `<label class="pill"><input type="color" name="${name}"><span><i></i>${label}</span></label>`;
 const list = (options, fn) => Object.entries(options).map(fn).join('');
 
 /* Build the panel from the lists in theme.js */
@@ -43,6 +46,7 @@ $('options').innerHTML =
     list(JERSEYS, ([k, j]) => radio('jersey', k, j.label, jerseyLook(j))) +
       `<label class="swatch own" title="Your own colour"><input type="color" id="own" aria-label="Your own jersey colour"><span>+</span></label>`,
   ) +
+  group('My wife', 'wife', picker('scarf', 'Hijab') + picker('dress', 'Dress')) +
   group(
     'Sky',
     'sky',
@@ -90,6 +94,10 @@ $('save').onclick = async () => {
 onTheme(() => {
   for (const input of $('options').querySelectorAll('input[type=radio]'))
     input.checked = theme[input.name] === input.value;
+  for (const input of $('options').querySelectorAll('input[type=color][name]')) {
+    input.value = theme[input.name];
+    input.nextElementSibling.firstChild.style.background = input.value;
+  }
   $('own').value = theme.ownJersey;
   $('own').parentElement.classList.toggle('on', theme.jersey === 'own');
   $('own').nextElementSibling.style.background = theme.jersey === 'own' ? theme.ownJersey : '';

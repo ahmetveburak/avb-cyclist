@@ -4,6 +4,7 @@ import { make } from './props.js';
 import { PI, R, STRAIT, UP, V, abs, asin, dir, ground, max, rnd, road, sin, water } from './shape.js';
 import { SIGN_SPOTS } from './signs.js';
 import { planet } from './terrain.js';
+import { HOME } from './wife.js';
 
 /* ---------- Where everything stands ---------- */
 const taken = [];
@@ -23,6 +24,7 @@ function sail(name, t, lat, yaw, scale, s) {
 
 // Keep the ground around the contact signs free
 for (const t of SIGN_SPOTS) taken.push([dir(t, road(t) - 0.95 / R), 0.7 / R]);
+taken.push([dir(HOME[0], road(HOME[0]) + HOME[1] / R), 0.32 / R]); // and around my wife
 
 // Landmarks. t is the place along the road (0 to 6.28); the second number is the distance from the road (minus = far side)
 put('hagia', 1.02, -2.35, { room: 1.45 });

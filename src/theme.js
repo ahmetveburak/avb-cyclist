@@ -32,10 +32,21 @@ export const TIMES = { auto: 'Istanbul now', day: 'Day', night: 'Night' };
 
 /* ---------- The current look ---------- */
 const allowed = { jersey: { ...JERSEYS, own: 1 }, sky: SKIES, weather: WEATHERS, time: TIMES };
+const COLOURS = ['ownJersey', 'scarf', 'dress']; // any colour is fine for these
 const valid = (key, value) =>
-  key === 'ownJersey' ? /^#[0-9a-f]{6}$/i.test(value) : !!allowed[key] && Object.hasOwn(allowed[key], value);
+  COLOURS.includes(key)
+    ? /^#[0-9a-f]{6}$/i.test(value)
+    : !!allowed[key] && Object.hasOwn(allowed[key], value);
 
-export const theme = { jersey: 'yellow', ownJersey: '#7a3cff', sky: 'pink', weather: 'clear', time: 'auto' };
+export const theme = {
+  jersey: 'yellow',
+  ownJersey: '#7a3cff',
+  sky: 'pink',
+  weather: 'clear',
+  time: 'auto',
+  scarf: '#ffb3c7',
+  dress: '#7a5cc4',
+};
 const apply = (changes) => {
   for (const [k, v] of Object.entries(changes)) if (valid(k, v)) theme[k] = v;
 };

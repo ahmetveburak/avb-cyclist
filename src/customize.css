@@ -79,6 +79,15 @@
   border: 1.5px solid color-mix(in srgb, var(--sky) 55%, transparent);
   line-height: 1.2;
 }
+.pill i {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: -3px 8px 0 -4px;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sky) 55%, transparent);
+}
 .pill :checked + span {
   background: var(--sky);
   color: var(--ink);
