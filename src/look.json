@@ -3,7 +3,7 @@
   "ownJersey": "#7a3cff",
   "sky": "blue",
   "weather": "clear",
-  "time": "day",
+  "time": "auto",
   "scarf": "#806ea0",
   "dress": "#b276ad"
 }
