@@ -79,6 +79,9 @@ export class Builder {
       ['color', this.c],
     ])
       g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+    this.p = [];
+    this.n = [];
+    this.c = []; // empty again, ready for the next mesh
     return new THREE.Mesh(g, mat);
   }
 }
@@ -102,25 +105,28 @@ export function spot(t, off, yaw = 0, scale = 1, lift = 0) {
 
 export const plain = new THREE.MeshLambertMaterial({ vertexColors: true }); // clouds and birds
 
-/* Land and buildings. `cover` (0 to 1) turns every surface that faces the sky white with snow. */
+/* Land and buildings. `cover` (0 to 1) turns every surface that faces the sky white with snow.
+   `up` says where the sky is: away from the middle on the planet, straight up on a flat road. */
 export const cover = { value: 0 };
-export const solid = new THREE.MeshLambertMaterial({ vertexColors: true });
-solid.onBeforeCompile = (shader) => {
-  shader.uniforms.cover = cover;
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying float vFacesUp;')
-    .replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\nvFacesUp = dot(normalize(position), normal);',
-    );
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying float vFacesUp;\nuniform float cover;')
-    .replace(
-      '#include <color_fragment>',
-      `#include <color_fragment>
+export function snowy(up) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.customProgramCacheKey = () => up;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.cover = cover;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vFacesUp;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvFacesUp = dot(${up}, normal);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vFacesUp;\nuniform float cover;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.82, 0.92), cover * smoothstep(0.42, 0.62, vFacesUp));`,
-    );
-};
+      );
+  };
+  return mat;
+}
+export const solid = snowy('normalize(position)');
 export const glow = new THREE.MeshBasicMaterial({ color: '#5b7f96' }); // windows and lamps
 export const ledA = new THREE.MeshBasicMaterial({ vertexColors: true }),
   ledB = ledA.clone();

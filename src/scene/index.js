@@ -6,6 +6,7 @@ import { WR, pose, rider, wear, wheels } from './rider.js';
 import { signAt, signs } from './signs.js';
 import { planet } from './terrain.js';
 import { fall, weather } from './weather.js';
+import { FIRST, bank, boards, reading, ride, sizeBank, sweep, trip, tripLength } from './trip.js';
 import { greet } from './wife.js';
 import { clouds, flyGulls, gulls } from './world.js';
 
@@ -40,7 +41,8 @@ export function start() {
   const spin = new THREE.Group();
   spin.add(planet);
   spin.position.y = -R;
-  scene.add(spin, clouds, rider, weather, ...gulls);
+  scene.add(spin, clouds, rider, weather, trip, camera, ...gulls);
+  camera.add(bank);
 
   /* ---------- Light ---------- */
   const hemi = new THREE.HemisphereLight();
@@ -90,7 +92,7 @@ export function start() {
     plain.color.setScalar(1 - 0.28 * rain);
     stars.material.opacity = n * (1 - 0.85 * max(rain, snow));
     cover.value = snow;
-    for (const s of signs) s.front.emissiveIntensity = 0.1 + 0.45 * n;
+    for (const s of [...signs, ...boards]) s.front.emissiveIntensity = 0.1 + 0.45 * n;
   }
 
   /* ---------- Camera and size ---------- */
@@ -108,6 +110,7 @@ export function start() {
     const y = wide ? -h * 0.05 : -h * 0.035;
     camera.setViewOffset(w, h, x, y, w, h);
     camera.updateProjectionMatrix();
+    sizeBank(camera, x / w, y / h);
   }
   addEventListener('resize', () => {
     size();
@@ -127,6 +130,14 @@ export function start() {
     lean = 0,
     time = 1,
     slow = 0;
+  // The experience road. The address decides: with #experience he goes there, without it he comes home
+  const ROAD = '#experience';
+  const wanted = () => boards.length > 0 && location.hash === ROAD;
+  // Where a sign is easiest to read: ahead of the rider, or above him on a phone
+  const readAt = () => (wide ? 0.9 : -0.1);
+  let away = wanted(), // on the experience road now
+    clouds$ = 0, // the clouds passing, from 0 to 1
+    along = still ? FIRST - readAt() : 0; // how far along the experience road
   let night = isNight() ? 1 : 0;
   let rain = theme.weather === 'rain' ? 1 : 0,
     snow = theme.weather === 'snow' ? 1 : 0;
@@ -140,11 +151,15 @@ export function start() {
 
   function draw() {
     const lat = road(t);
+    spin.visible = !away;
+    trip.visible = away;
+    if (away) ride(along);
+    sweep(clouds$);
     planet.rotation.z = t; // roll the road under the wheels
     spin.rotation.set(-lat, atan2(roadD(t), cos(lat)), 0, 'YXZ'); // keep it centred and pointing forward
     for (const w of wheels) w.rotation.z = -roll;
-    const near = greet(time, t);
-    pose(-crank, effort, time, 0.42 + cx * 0.25 - near * 0.9); // he turns his head to her
+    const near = away ? 0.5 * reading(along, readAt()) : greet(time, t);
+    pose(-crank, effort, time, 0.42 + cx * 0.25 - near * 0.9); // he turns his head to her, or to a sign
     rider.rotation.x = lean;
     clouds.rotation.z = distance * 0.35 + time * 0.01;
     flyGulls(time);
@@ -160,10 +175,28 @@ export function start() {
     renderer.render(scene, camera);
   }
 
+  function move(to) {
+    away = to;
+    along = still ? FIRST - readAt() : 0; // without motion, start at the first sign
+    lean = 0;
+    if (!to) t = -0.6; // just before home, so that she is there when the clouds are gone
+    root.classList.toggle('away', to);
+  }
   function step(dt) {
-    effort += ((held ? 1 : 0) - effort) * min(1, dt * 3.5);
+    const leaving = clouds$ > 0 && clouds$ < 0.5; // he sprints into the clouds
+    effort += ((held || leaving ? 1 : 0) - effort) * min(1, dt * 3.5);
     slow += ((hovered ? 1 : 0) - slow) * min(1, dt * 5); // nearly stop so that a sign is easy to click
     const v = (SPEED + effort * SPRINT) * (1 - 0.92 * slow);
+    roll += (v * dt) / WR;
+    crank += ((v * dt) / WR) * (0.95 - effort * 0.12);
+    time += dt;
+    if (away) {
+      const d = v * dt * (1 - 0.78 * reading(along, readAt()) * (1 - effort));
+      along += d;
+      distance += d / R;
+      if (along > tripLength && wanted()) goTo(false);
+      return;
+    }
     const heading = (a) => atan2(roadD(a), cos(road(a)));
     const before = heading(t),
       turn = (v * dt) / (R * hypot(cos(road(t)), roadD(t)));
@@ -172,9 +205,6 @@ export function start() {
     const rate = (heading(t) - before) / max(dt, 0.001);
     t %= 2 * PI;
     lean += (clamp(rate * (0.5 + 0.2 * effort), -0.3, 0.3) - lean) * min(1, dt * 4);
-    roll += (v * dt) / WR;
-    crank += ((v * dt) / WR) * (0.95 - effort * 0.12);
-    time += dt;
   }
 
   let last = 0,
@@ -185,7 +215,7 @@ export function start() {
     const dt = min(raw, 0.05),
       k = min(1, dt * 3);
     const wasHovered = hovered;
-    hovered = mouse && !held ? signAt(mouse.x, mouse.y, camera) : null;
+    hovered = mouse && !held ? signAt(mouse.x, mouse.y, camera, away ? boards : signs) : null;
     canvas.style.cursor = hovered ? 'pointer' : '';
     let busy = hovered !== wasHovered || changed || abs(px - cx) + abs(py - cy) > 0.002;
     changed = false;
@@ -200,15 +230,22 @@ export function start() {
     snow = towards(snow, theme.weather === 'snow' ? 1 : 0);
     cx += (px - cx) * k;
     cy += (py - cy) * k;
-    for (const s of signs) {
-      const want = s === hovered ? 1.08 : 1,
+    for (const s of [...signs, ...boards]) {
+      const want = s.size * (s === hovered ? 1.08 : 1),
         now = s.panel.scale.x;
       if (abs(want - now) > 0.001) {
         s.panel.scale.setScalar(now + (want - now) * min(1, dt * 12));
         busy = true;
       }
     }
-    if (playing) step(dt);
+    if (clouds$ > 0 || away !== wanted()) {
+      const before = clouds$;
+      clouds$ += dt / 2;
+      if (before < 0.5 && clouds$ >= 0.5 && away !== wanted()) move(!away);
+      if (clouds$ >= 1) clouds$ = 0;
+      busy = true;
+    }
+    if (playing && !$('job').open) step(dt); // he waits while you read
     if (playing || busy) draw();
     // If the device cannot keep up, lower the resolution instead of dropping frames
     if (playing && raw < 0.5) {
@@ -242,12 +279,42 @@ export function start() {
     if (h && !playing && !still) setPlaying(true);
   };
   setPlaying(playing);
+
+  // Go to the experience road or come home. The address changes too, so Back and shared links work
+  function goTo(there) {
+    if (there) location.hash = ROAD;
+    else history.replaceState(null, '', location.pathname + location.search);
+    route();
+  }
+  function route() {
+    $('trip').textContent = wanted() ? 'Back home' : 'Experience';
+    if (still) {
+      if (away !== wanted()) move(!away); // reduced motion: no passing clouds
+      changed = true;
+    } else if (away !== wanted()) setPlaying(true);
+  }
+  $('trip').hidden = !boards.length;
+  $('trip').onclick = () => goTo(!wanted());
+  // A job sign opens its job, copied from the list in index.html
+  for (const { link } of boards)
+    link.onclick = () => {
+      $('job').firstElementChild.replaceChildren(...link.cloneNode(true).childNodes);
+      $('job').ariaLabel = link.querySelector('b').textContent;
+      $('job').showModal();
+    };
+  // A click on the dialog itself, not on something in it, is a click outside the window
+  $('job').onclick = (e) => {
+    if (e.target === $('job')) $('job').close();
+  };
+  addEventListener('hashchange', route);
+  root.classList.toggle('away', away);
+  route();
   $('pause').onclick = () => setPlaying(!playing);
 
   // On the scene: a click on a sign opens it, holding anywhere else sprints
   let pressed = null;
   canvas.addEventListener('pointerdown', (e) => {
-    pressed = signAt(e.clientX, e.clientY, camera);
+    pressed = signAt(e.clientX, e.clientY, camera, away ? boards : signs);
     if (!pressed) sprint(true);
   });
   canvas.addEventListener('click', () => {
@@ -278,7 +345,7 @@ export function start() {
     window.__scene = {
       show(o) {
         renderer.setAnimationLoop(null);
-        ({ t, crank, effort, night, distance, rain, snow } = {
+        ({ t, crank, effort, night, distance, rain, snow, away, along, clouds$ } = {
           t,
           crank,
           effort,
@@ -286,6 +353,9 @@ export function start() {
           distance,
           rain,
           snow,
+          away,
+          along,
+          clouds$,
           ...o,
         });
         draw();
@@ -294,6 +364,9 @@ export function start() {
       draw,
       state: () => ({
         t,
+        away,
+        along,
+        tripLength,
         distance,
         clouds: clouds.rotation.z,
         lean,
@@ -303,7 +376,7 @@ export function start() {
       stop: () => renderer.setAnimationLoop(null),
       play: () => renderer.setAnimationLoop(frame),
       screen: (i) => {
-        const p = signs[i].panel.getWorldPosition(V(0, 0, 0)).project(camera);
+        const p = (away ? boards : signs)[i].panel.getWorldPosition(V(0, 0, 0)).project(camera);
         return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight];
       },
     };

@@ -33,6 +33,7 @@ This uploads `dist/` as a static site on Cloudflare Workers and prints a `worker
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | Contact details, name, text                                                  | `index.html`                                                             |
 | The look visitors see: jersey, my wife's hijab and dress, sky, weather, time | Customize panel, then Save. It is stored in `src/look.json`              |
+| Jobs on the experience road                                                  | The `jobs` list in `index.html`. How the road looks: `src/scene/trip.js` |
 | Jersey and sky options in the Customize panel                                | `JERSEYS` and `SKIES` in `src/theme.js`                                  |
 | Bike, helmet and skin colours                                                | `M` in `src/scene/rider.js`                                              |
 | Riding and sprint speed, light                                               | top of `src/scene/index.js`                                              |

@@ -29,6 +29,25 @@
           <span id="clock"></span>
         </p>
       </header>
+      <!-- The signs on the experience road are made from this list. Add as many as you like.
+           A click on a sign opens that job, with its <p> line. -->
+      <section id="jobs" aria-label="Experience">
+        <h2>Experience</h2>
+        <ol>
+          <li>
+            <b>Radity</b> <span>Software Engineer</span> <i>2021 to 2026</i>
+            <p>Five good years with Python, Django, FastAPI and more.</p>
+          </li>
+          <li>
+            <b>Contractor</b> <span>Senior Software Engineer</span> <i>2026 to now</i>
+            <p>Working on custom CRM systems, Meta integrations, DevOps and more.</p>
+          </li>
+        </ol>
+      </section>
+      <dialog id="job">
+        <div></div>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
       <nav class="sign" aria-label="Contact">
         <details>
           <summary>Contact</summary>
@@ -57,6 +76,7 @@
         </details>
       </nav>
       <div class="controls">
+        <button id="trip" type="button">Experience</button>
         <button id="sprint" type="button">Hold to sprint</button>
         <button id="pause" type="button">Pause</button>
       </div>

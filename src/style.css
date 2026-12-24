@@ -246,9 +246,101 @@ summary,
 .noscene .controls {
   display: none;
 }
+/* The experience road and its signs need this room */
+.away header p {
+  visibility: hidden;
+}
+/* The jobs are shown as road signs. The list is for screen readers, search engines and pages without 3D. */
+#jobs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.noscene #jobs {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: auto;
+  clip-path: none;
+  margin: 16px 0;
+  pointer-events: auto;
+}
+#jobs h2,
+#jobs ol,
+#jobs p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#jobs li > * {
+  margin-right: 8px;
+}
+/* One job, opened from its sign */
+#job {
+  width: min(460px, 100% - 48px);
+  padding: 0;
+  pointer-events: auto;
+  background: var(--sign);
+  color: var(--signink);
+  border: 2.5px solid #fff;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 5px var(--sign),
+    0 0 0 6px #0003;
+}
+#job::backdrop {
+  background: #0006;
+}
+/* The space is inside, because a click on the dialog itself closes it */
+#job > * {
+  padding: 18px 20px;
+}
+#job form {
+  padding-top: 0;
+}
+#job div > * {
+  display: block;
+  line-height: 1.3;
+}
+#job b {
+  font-weight: 900;
+  font-size: 32px;
+}
+#job i {
+  color: #ffd23f;
+  font-style: normal;
+  font-weight: 700;
+}
+#job p {
+  margin: 12px 0 0;
+}
+#job button {
+  min-height: 44px;
+  padding: 3px 16px 0;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  font:
+    700 15px Overpass,
+    sans-serif;
+  cursor: pointer;
+}
+#job button:hover {
+  background: #fff;
+  color: var(--sign);
+}
+#job :focus-visible {
+  outline-color: #fff;
+}
 @media (max-width: 760px) {
   main {
     padding: 22px 18px 18px;
+  }
+  #jobs {
+    order: 1;
   }
   .controls {
     position: static;
