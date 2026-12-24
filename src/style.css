@@ -247,8 +247,8 @@ summary,
   display: none;
 }
 /* The experience road and its signs need this room */
-.away header p {
-  visibility: hidden;
+.away header {
+  opacity: 0; /* screen readers can still read it */
 }
 /* The jobs are shown as road signs. The list is for screen readers, search engines and pages without 3D. */
 #jobs {
